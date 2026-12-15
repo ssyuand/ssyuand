@@ -8,21 +8,21 @@ I build the infrastructure that makes AI agents dependable in production: eviden
 
 ### Selected Production Systems
 
-**[`pure`](https://github.com/ssyuand/pure)** — *Open source*
+**[`pure`](https://github.com/ssyuand/pure)** — *Open source* \
 Multi-agent AI harness and real-time Discord command center for Antigravity, Claude Code and Codex.
 - One `AGENTS.md` rulebook symlinked into every agent CLI, drift-checked `4/4` on every run
 - Pure-stdlib Discord gateway (hand-rolled RFC 6455 WebSocket): native buttons, selects, modals, voice, and zero-LLM live progress cards (1.5 s poll / 2.0 s throttled PATCH)
 - `fcntl.flock` cross-process locking, HTTP 429 `Retry-After` backoff, TOCTOU-safe no-clobber card updates
 - `28/28` offline positive + negative self-tests; zero third-party runtime dependencies
 
-**LivePilot** — *Production system · private*
+**LivePilot** — *Production system · private* \
 End-to-end real-time streaming diagnostics with an evidence-grounded AI copilot.
 - Rust / Tauri Windows desktop client and a Rust `netlogd` telemetry engine (`121` Rust tests)
 - Anti-hallucination diagnostic agent grounded in measured telemetry, guarded by `72` behavioral tests
 - Python backend with `650` automated test cases; Ed25519-signed auto-updater
 - Cloud VPS lifecycle and quota automation through provider APIs
 
-**Lead Radar** — *Production system · private*
+**Lead Radar** — *Production system · private* \
 Autonomous multi-stage lead acquisition with human-in-the-loop triage.
 - SQLite state machine for discovery, dedup, scoring and queueing (stdlib only, read-only against sources)
 - Multi-stage precision gates against noise and spam, automated copy-compliance checks (`19` unit tests)
