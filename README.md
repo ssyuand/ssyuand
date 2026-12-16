@@ -2,6 +2,8 @@
 
 **AI Systems & Agent Infrastructure Engineer** · Rust · Python · TypeScript · Linux
 
+![Rust](https://img.shields.io/badge/Rust-cba6f7?style=flat-square&logo=rust&logoColor=cdd6f4&labelColor=1e1e2e) ![Python](https://img.shields.io/badge/Python-cba6f7?style=flat-square&logo=python&logoColor=cdd6f4&labelColor=1e1e2e) ![TypeScript](https://img.shields.io/badge/TypeScript-cba6f7?style=flat-square&logo=typescript&logoColor=cdd6f4&labelColor=1e1e2e) ![Tauri](https://img.shields.io/badge/Tauri-89b4fa?style=flat-square&logo=tauri&logoColor=cdd6f4&labelColor=1e1e2e) ![Linux](https://img.shields.io/badge/Linux-89b4fa?style=flat-square&logo=linux&logoColor=cdd6f4&labelColor=1e1e2e) ![tmux](https://img.shields.io/badge/tmux-89b4fa?style=flat-square&logo=tmux&logoColor=cdd6f4&labelColor=1e1e2e) ![SQLite](https://img.shields.io/badge/SQLite-94e2d5?style=flat-square&logo=sqlite&logoColor=cdd6f4&labelColor=1e1e2e) ![Discord](https://img.shields.io/badge/Discord-94e2d5?style=flat-square&logo=discord&logoColor=cdd6f4&labelColor=1e1e2e)
+
 I build the infrastructure that makes AI agents dependable in production: evidence-grounded diagnostic agents, multi-agent harnesses, real-time telemetry pipelines, and the verification that keeps all of it honest.
 
 ---
