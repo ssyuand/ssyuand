@@ -1,14 +1,15 @@
 AI systems engineer building zero-dependency agent infrastructure, reliable systems, and low-latency tooling.
 
-## Engineering References
+## 偷師表
 
-Curated repositories I use as references for systems design, reliability, observability, and state machines:
-
-- [system-design-primer](https://github.com/donnemartin/system-design-primer) — System design fundamentals: caching, queues, fault tolerance, and scaling.
-- [awesome-sre](https://github.com/dastergon/awesome-sre) — Site reliability engineering: alerting, incident response, monitoring, and observability.
-- [awesome-o11y](https://github.com/pelekh-o/awesome-o11y) — Observability, monitoring, and AIOps resources.
-- [awesome-observability](https://github.com/goabiaryan/awesome-observability) — AI / LLM observability: cost tracking, evals, and agent tracing.
-- [awesome-fsm](https://github.com/leonardomso/awesome-fsm) — Finite state machines and statecharts.
+| Priority | Source | What to steal | Target | Status |
+|---|---|---|---|---|
+| P1 | [awesome-fsm](https://github.com/leonardomso/awesome-fsm) | Explicit transition table + reject invalid transitions | `pure-watchdog` | Planned |
+| P1 | [awesome-sre](https://github.com/dastergon/awesome-sre) | 1 alert = 1 action (symptom + auto-heal + next step) | `pure-watchdog` / `netlogd` | Planned |
+| P2 | [system-design-primer](https://github.com/donnemartin/system-design-primer) | Back pressure: queue cap + dedupe + `dropped=N` | `chief-discord` / `netlogd` | Planned |
+| P2 | [awesome-observability](https://github.com/goabiaryan/awesome-observability) | 1-line trace per delegated run (model, duration, errors, verdict) | `pure` delegation | Planned |
+| P3 | [awesome-o11y](https://github.com/pelekh-o/awesome-o11y) | 1 wide JSONL event per watchdog cycle | `pure-watchdog` | Planned |
+| Done | [mattpocock/skills](https://github.com/mattpocock/skills) | Frontier grilling, red-first diagnosis, dual-axis review, anti-staleness handoff | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | Shipped |
 
 ## Projects
 
