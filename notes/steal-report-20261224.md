@@ -19,12 +19,14 @@ Commit：https://github.com/ssyuand/pure/commit/d2d8866 （已寫進 `AGENTS.md`
    - 解決問題：換視窗或派新分身時，死信舊筆記容易踩雷。
    - 現在做法：標上時間戳與「僅當下快照，動手前重驗現場」，只留路徑與 SHA 指針，不貼長文。
 
-## 二、剛從小紅書挖到的 2 招下一步（尚未施工）
+## 二、已追加上線（來源：小紅書挖到的 2 招，Commit：`7b021ac`）
 
-1. **省 token 分層（`mattpocock/skills` 新版，12/23 更新）**
-   - 重點：沒用到的流程說明書別每次都塞進上下文（官方宣稱省下 **63%** 描述 token），只留 5 個核心紀律常駐。
-2. **防鬼打牆熔斷（`cobusgreyling/loop-engineering`，11.9K⭐，12/24 更新）**
-   - 重點：一個分身做、另一個專門挑毛病（預設打回），**連續失敗 3 次自動停手叫你**，不燒乾額度亂改。
+Commit：https://github.com/ssyuand/pure/commit/7b021ac （已寫進 `AGENTS.md` §2 / §4）
+
+1. **省 token 分層（`mattpocock/skills` 新版，12/23 更新）** — **已上線**
+   - 重點：沒用到的流程說明書不預載進上下文（`skills/*.md` 觸發時才讀），減少閒置 token 浪費。
+2. **防鬼打牆熔斷（`cobusgreyling/loop-engineering`，11.9K⭐，12/24 更新）** — **已上線**
+   - 重點：**連續失敗 3 次自動停手**，列出確切失敗指令與 3 次嘗試回報負責人，不燒乾額度亂改。
 
 ## 三、刻意沒抄的東西
 
