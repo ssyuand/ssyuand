@@ -25,3 +25,13 @@ AI systems engineer · Python (~75K lines) · Rust (~71K lines) · TypeScript ·
 ## Stack
 
 `Python (~75K LOC)` · `Rust (~71K LOC)` · `Shell / TypeScript / JS` · `Linux` · `systemd` · `Docker` · `WebRTC` · `TLS` · `SQLite`
+
+## Engineering References
+
+Curated repositories I use as references for systems design, reliability, observability, and state machines:
+
+- [system-design-primer](https://github.com/donnemartin/system-design-primer) — System design fundamentals: caching, queues, fault tolerance, and scaling.
+- [awesome-sre](https://github.com/dastergon/awesome-sre) — Site reliability engineering: alerting, incident response, monitoring, and observability.
+- [awesome-o11y](https://github.com/pelekh-o/awesome-o11y) — Observability, monitoring, and AIOps resources.
+- [awesome-observability](https://github.com/goabiaryan/awesome-observability) — AI / LLM observability: cost tracking, evals, and agent tracing.
+- [awesome-fsm](https://github.com/leonardomso/awesome-fsm) — Finite state machines and statecharts.
