@@ -1,5 +1,3 @@
-# Syuan
-
 AI systems engineer building zero-dependency agent infrastructure, reliable systems, and low-latency tooling.
 
 ## Projects
