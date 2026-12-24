@@ -1,0 +1,74 @@
+# 最小可觀測性（Minimal Observability）
+
+> 不必先架整套肥重監控平台，用「單行結構化 JSONL 事件＋只發可行動告警」就能讓系統出事時不用猜。
+
+適用情境：CLI 工具、背景排程、單機服務、小型叢集，需要快速定位「什麼時候壞、哪裡壞、為什麼壞、下一步做什麼」。
+
+## 三個核心原則
+
+1. **事件日誌寫單行 JSONL**：一行一筆合法 JSON，寫進 append-only 檔案或 stdout。機器好搜（`jq` / `grep` / Python），人也看得懂。
+2. **只發可行動告警（Actionable Only）**：每則告警必須包含三件事——**症狀**、**系統已嘗試的自動修復**、**人工下一步動作**。沒有人需要採取行動的訊息，只寫 log，不吵人。
+3. **不靠肥重堆疊起步**：先有最小可用的指標、日誌、追蹤欄位，真的超過單機規模再接時序資料庫或分散式追蹤系統，欄位格式完全不用重寫。
+
+## 單行 JSONL 事件格式
+
+```json
+{"ts":"2026-12-24T10:00:00Z","trace_id":"req-9f3a","service":"worker","event":"job.retry","state":"failed->running","attempt":2,"latency_ms":412,"ok":false,"err":"timeout"}
+```
+
+建議固定欄位（保持少而穩定）：
+
+| 欄位 | 用途 |
+|---|---|
+| `ts` | ISO-8601 UTC 時間戳 |
+| `trace_id` | 串起同一次請求／任務跨步驟的紀錄（Trace） |
+| `service` / `event` | 是哪個元件發生什麼事（Log） |
+| `ok` / `latency_ms` | 結果與耗時，直接用來統計錯誤率與延遲分位數（Metrics） |
+| `state` / `err` | 狀態轉移或簡短錯誤原因（搭配 [FSM](fsm.md) 更好查） |
+
+> 安全底線：絕不把密鑰、Token、密碼或個人身分資料寫進 JSONL。
+
+## 可行動告警範本
+
+壞告警（噪音）：
+> `[WARN] check_job returned non-zero at 10:02`
+
+好告警（可行動）：
+> **症狀**：`sync-worker` 連續 3 次失敗（`timeout`，影響最後成功時間停在 `09:47Z`）。
+> **已自動修復**：已完成退避重試 2 次與連線重建，仍未恢復。
+> **下一步**：檢查上游連線狀態或執行 `journalctl -u sync-worker -n 50` 確認 `trace_id=req-9f3a`。
+
+## 零依賴寫入範例
+
+```python
+import json
+import sys
+from datetime import datetime, timezone
+
+def emit(event: str, **fields) -> None:
+    record = {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "event": event,
+        **fields,
+    }
+    sys.stdout.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+```
+
+常用查詢（零額外工具）：
+
+```bash
+# 看最近失敗事件
+jq -c 'select(.ok == false)' events.jsonl | tail -n 20
+
+# 依 trace_id 追完整鏈路
+jq -c 'select(.trace_id == "req-9f3a")' events.jsonl
+```
+
+## 檢查清單
+
+- [ ] 關鍵動作與錯誤都輸出單行合法 JSONL（不含多行堆疊破壞解析）。
+- [ ] 同一次操作共用一個 `trace_id`，跨函式／跨進程都能串起來。
+- [ ] 有記錄 `ok` 與 `latency_ms`，能直接算出成功率與延遲。
+- [ ] 告警必須滿足「症狀＋已自動修復＋下一步」，且搭配 [冪等性](idempotency.md) 與冷卻機制避免重複轟炸。
+- [ ] 已確認日誌欄位不洩漏憑證、金鑰或敏感個資，且有 rotation／容量上限。
