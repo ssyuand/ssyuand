@@ -5,6 +5,7 @@ AI systems engineer building zero-dependency agent infrastructure, reliable syst
 | Priority | Source | What to steal | Target | Status |
 |---|---|---|---|---|
 | Done | [mattpocock/skills](https://github.com/mattpocock/skills) | Frontier grilling, red-first diagnosis, dual-axis review, anti-staleness handoff | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | Shipped · [報告](notes/steal-report-20261224.md) |
+| Done | [cobusgreyling/loop-engineering](https://github.com/cobusgreyling/loop-engineering) | 3-strike circuit breaker + adversarial verifier | `pure` ([7b021ac](https://github.com/ssyuand/pure/commit/7b021ac)) | Shipped |
 
 ## Projects
 
