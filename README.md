@@ -1,10 +1,10 @@
 > **有限狀態機（FSM v2）+ 冪等性（`f(f(x)) = f(x)`）+ 原子快照 + 窮舉模型檢查器 + Observability**
 
-- **[有限狀態機（FSM v2）](notes/patterns/fsm.md)**：系統在任何時刻只能待在明確寫死的狀態裡，不出現「一半好一半壞」的鬼狀態。
-- **[冪等性（`f(f(x)) = f(x)`）](notes/patterns/idempotency.md)**：同一件事做一次跟做十次結果一模一樣，重試不重複告警、不搞壞狀態。
-- **[原子快照](notes/patterns/atomic-snapshot.md)**：存檔先寫旁邊的新檔，寫完再一瞬間換掉舊檔，斷電也不會寫出半截垃圾。
-- **[窮舉模型檢查器](notes/patterns/model-checker.md)**：上線前先把所有可能的狀態切換組合跑一遍，確認不死鎖、不漏掉、不亂跳。
-- **[Observability（可觀測性）](notes/patterns/observability.md)**：出事不用猜，靠指標、log 跟紀錄直接看出哪裡壞、為什麼壞。
+- **[有限狀態機（FSM v2）](notes/patterns/fsm.md)**：擋掉「一半完成一半失敗」的鬼狀態、守護程式震盪重啟，與延遲事件覆蓋終態。
+- **[冪等性（`f(f(x)) = f(x)`）](notes/patterns/idempotency.md)**：擋掉網路重試造成的重複扣款、重複建單，以及同一故障狂發告警洗版。
+- **[原子快照](notes/patterns/atomic-snapshot.md)**：擋掉斷電或 `kill -9` 寫出 0 bytes／半截壞掉的 JSON 設定與狀態檔，以及讀取端看到寫一半的檔案。
+- **[窮舉模型檢查器](notes/patterns/model-checker.md)**：上線前先用 BFS 抓出罕見邊界死鎖、漏擋的非法轉移與被打破的不變量，不等半夜三點才炸。
+- **[Observability（可觀測性）](notes/patterns/observability.md)**：終結「昨天壞了沒人知道為什麼」的猜謎、TCP 假綠燈與沒有下一步的告警噪音。
 
 ## 偷師表
 
