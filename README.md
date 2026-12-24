@@ -1,6 +1,10 @@
 > **有限狀態機（FSM v2）+ 冪等性（`f(f(x)) = f(x)`）+ 原子快照 + 窮舉模型檢查器 + Observability**
 
-AI systems engineer building zero-dependency agent infrastructure, reliable systems, and low-latency tooling.
+- **有限狀態機（FSM v2）**：系統在任何時刻只能待在明確寫死的狀態裡，不出現「一半好一半壞」的鬼狀態。
+- **冪等性（`f(f(x)) = f(x)`）**：同一件事做一次跟做十次結果一模一樣，重試不重複告警、不搞壞狀態。
+- **原子快照**：存檔先寫旁邊的新檔，寫完再一瞬間換掉舊檔，斷電也不會寫出半截垃圾。
+- **窮舉模型檢查器**：上線前先把所有可能的狀態切換組合跑一遍，確認不死鎖、不漏掉、不亂跳。
+- **Observability（可觀測性）**：出事不用猜，靠指標、log 跟紀錄直接看出哪裡壞、為什麼壞。
 
 ## 偷師表
 
