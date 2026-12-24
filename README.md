@@ -1,3 +1,5 @@
+> **有限狀態機（FSM v2）+ 冪等性（`f(f(x)) = f(x)`）+ 原子快照 + 窮舉模型檢查器 + Observability**
+
 AI systems engineer building zero-dependency agent infrastructure, reliable systems, and low-latency tooling.
 
 ## 偷師表
