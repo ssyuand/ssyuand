@@ -19,3 +19,16 @@
 - **webtop-relay** *(private)* — Cross-border cloud desktop relay over WebRTC UDP with hardware-encoded streaming (`1.14s` connect, `0` lost frames in real CN→TW testing), `systemd` persistence, and live bandwidth observability.
 - **LivePilot** *(private)* — Real-time streaming diagnostics desktop client (Rust / Tauri) with an evidence-grounded AI copilot backend.
 - **Lead Radar** *(private)* — Multi-stage lead discovery and human-reviewed triage pipeline with SQLite-backed scoring and Discord review.
+
+## Favorites — People, Talks & Reading
+
+### People I Follow
+- **Mitchell Hashimoto** — Co-founder of HashiCorp (Terraform, Vagrant, Vault, Consul), creator of Ghostty
+- **ThePrimeagen** — Former Netflix performance engineer, systems & engineering commentary
+- **Matt Pocock** — Software engineering fundamentals & TDD in the AI era
+- **Gabe Sampson** — Pragmatic takes on AI as a force multiplier for engineers
+
+### Favorite Talks & Notes
+- *AI bros forget that expert programmers can use AI too* — Gabe Sampson ([YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI))
+- *How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto (Ghostty / HashiCorp)
+- *Software Fundamentals Matter More Than Ever* — Matt Pocock
