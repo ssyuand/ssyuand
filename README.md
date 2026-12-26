@@ -7,9 +7,9 @@
 - **Gabe Sampson** — Pragmatic takes on AI as a force multiplier for engineers
 
 ### Articles & Videos
-- *AI bros forget that expert programmers can use AI too* — Gabe Sampson ([YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI))
-- *How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto (Ghostty / HashiCorp)
-- *Software Fundamentals Matter More Than Ever* — Matt Pocock
+- [*AI bros forget that expert programmers can use AI too* — Gabe Sampson](https://github.com/ssyuand/interview-prep/blob/main/favorites/ai-bros-expert-programmers.md) · [Transcript](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/ai-bros-expert-programmers.txt) · [YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI)
+- [*How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto](https://github.com/ssyuand/interview-prep/blob/main/favorites/mitchell-hashimoto-ai-era.md) · [Transcript](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/mitchell-hashimoto-ai-era.txt)
+- [*Software Fundamentals Matter More Than Ever* — Matt Pocock](https://github.com/ssyuand/interview-prep/blob/main/favorites/matt-pocock-fundamentals.md) · [Transcript](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/matt-pocock-fundamentals.txt)
 
 ---
 
