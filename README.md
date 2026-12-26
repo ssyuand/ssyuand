@@ -6,10 +6,7 @@
 - **Matt Pocock** — Software engineering fundamentals & TDD in the AI era
 - **Gabe Sampson** — Pragmatic takes on AI as a force multiplier for engineers
 
-### Articles
-- *Coming soon* — curated systems, Linux, security, and AI-engineering reads
-
-### Videos
+### Articles & Videos
 - *AI bros forget that expert programmers can use AI too* — Gabe Sampson ([YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI))
 - *How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto (Ghostty / HashiCorp)
 - *Software Fundamentals Matter More Than Ever* — Matt Pocock
