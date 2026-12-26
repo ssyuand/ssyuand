@@ -15,19 +15,19 @@
 
 ---
 
-> **有限狀態機（FSM v2）+ 冪等性（`f(f(x)) = f(x)`）+ 原子快照 + 窮舉模型檢查器 + Observability**
+> **Finite State Machine (FSM v2) + Idempotency (`f(f(x)) = f(x)`) + Atomic Snapshots + Exhaustive Model Checker + Observability**
 
-- **[有限狀態機（FSM v2）](notes/patterns/fsm.md)**：擋掉「一半完成一半失敗」的鬼狀態、守護程式震盪重啟，與延遲事件覆蓋終態。
-- **[冪等性（`f(f(x)) = f(x)`）](notes/patterns/idempotency.md)**：擋掉網路重試造成的重複扣款、重複建單，以及同一故障狂發告警洗版。
-- **[原子快照](notes/patterns/atomic-snapshot.md)**：擋掉斷電或 `kill -9` 寫出 0 bytes／半截壞掉的 JSON 設定與狀態檔，以及讀取端看到寫一半的檔案。
-- **[窮舉模型檢查器](notes/patterns/model-checker.md)**：上線前先用 BFS 抓出罕見邊界死鎖、漏擋的非法轉移與被打破的不變量，不等半夜三點才炸。
-- **[Observability（可觀測性）](notes/patterns/observability.md)**：終結「昨天壞了沒人知道為什麼」的猜謎、TCP 假綠燈與沒有下一步的告警噪音。
+- **[Finite State Machine (FSM v2)](notes/patterns/fsm.md)**: Prevents half-done/half-failed ghost states, daemon restart flapping, and late events overwriting terminal states.
+- **[Idempotency (`f(f(x)) = f(x)`)](notes/patterns/idempotency.md)**: Prevents duplicate charges, duplicate tickets, and alert storms caused by network retries.
+- **[Atomic Snapshots](notes/patterns/atomic-snapshot.md)**: Prevents 0-byte or truncated JSON configs/state files on power loss or `kill -9`, and prevents readers from seeing half-written files.
+- **[Exhaustive Model Checker](notes/patterns/model-checker.md)**: Uses BFS before shipping to catch rare edge-case deadlocks, unguarded illegal transitions, and violated invariants.
+- **[Observability](notes/patterns/observability.md)**: Ends "it broke yesterday and nobody knows why" guesswork, false-green TCP checks, and unactionable alert noise.
 
-## 偷師表
+## Patterns Adopted
 
 | Priority | Source | What to steal | Target | Status |
 |---|---|---|---|---|
-| Done | [mattpocock/skills](https://github.com/mattpocock/skills) | Frontier grilling, red-first diagnosis, dual-axis review, anti-staleness handoff | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | Shipped · [報告](notes/steal-report-20261224.md) |
+| Done | [mattpocock/skills](https://github.com/mattpocock/skills) | Frontier grilling, red-first diagnosis, dual-axis review, anti-staleness handoff | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | Shipped · [Report](notes/steal-report-20261224.md) |
 | Done | [cobusgreyling/loop-engineering](https://github.com/cobusgreyling/loop-engineering) | 3-strike circuit breaker + adversarial verifier | `pure` ([7b021ac](https://github.com/ssyuand/pure/commit/7b021ac)) | Shipped |
 
 ## Projects
