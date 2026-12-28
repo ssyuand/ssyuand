@@ -1,14 +1,40 @@
 [English](README.md) · **繁體中文**
 
-## 我的最愛
+專注極簡（Suckless）系統與 AI 基礎設施工程師，建構零相依 Rust／Python 控制平面、防當機狀態機與可觀測多 Agent 工作流。
+
+## 專案作品
+
+- **[pure](https://github.com/ssyuand/pure)** — 零相依多 Agent 控制平面與 tmux 原生工作台（Python stdlib + Rust `std`），具備防當機 FSM 快照、只增不改事件重播，以及橫跨 Antigravity、Claude Code 與 Codex 的規則飄移自動檢查。內建**除錯與回歸關卡**：[`SYMPTOM-MAP.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/SYMPTOM-MAP.md) 通用範本、[`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py)（`<300 ms` 歷史踩坑回歸評估套件）、[`check-test-ratchet.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-test-ratchet.py)（測試先行提交棘輪）、[`pure-reply-lint`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-reply-lint)（附 `fix=` 修正提示與簡體漏字守關），以及 [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md)（`HARD-CHECKED` 與 `POLICY-ONLY` 誠實矩陣）。
+- **webtop-relay** *（私有）* — 基於 WebRTC UDP 的跨境雲端桌面中繼，支援硬體編碼串流（實測 CN→TW `1.14s` 連線、`0` 丟幀）、`systemd` 常駐守護與即時頻寬觀測。
+- **LivePilot** *（私有）* — 即時串流診斷桌面端（Rust / Tauri）與以現場證據為依據的 AI 輔助後端。
+- **Lead Radar** *（私有）* — 多階段潛在客戶採集與人工覆核流程，結合 SQLite 評分追蹤與 Discord 審核。
+
+## 核心工程模式
+
+- **[有限狀態機（FSM v2）](notes/patterns/fsm.md)**：防止做一半／失敗一半的幽靈狀態、守護行程重啟震盪，以及遲到事件覆寫終止狀態。
+- **[冪等性（`f(f(x)) = f(x)`）](notes/patterns/idempotency.md)**：防止網路重試導致的重複扣款、重複建單與告警風暴。
+- **[原子快照（Atomic Snapshots）](notes/patterns/atomic-snapshot.md)**：防止斷電或 `kill -9` 造成 JSON 設定／狀態檔變 0 位元組或截斷，並避免讀到寫到一半的檔案。
+- **[窮舉模型檢查器（Exhaustive Model Checker）](notes/patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
+- **[可觀測性（Observability）](notes/patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
+
+## 已採納的工程模式
+
+| 狀態 | 來源 | 採納重點 | 目標 | 備註 |
+|---|---|---|---|---|
+| 已上線 | [mattpocock/skills](https://github.com/mattpocock/skills) | 邊界追問、紅燈先查、雙軸審查、防過期交接 | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | [報告](notes/steal-report-20261224.md) |
+| 已上線 | [cobusgreyling/loop-engineering](https://github.com/cobusgreyling/loop-engineering) | 3-strike 斷路器 + 對抗式驗證者 | `pure` ([7b021ac](https://github.com/ssyuand/pure/commit/7b021ac)) | 已上線 |
+
+## 常看與參考
 
 ### 追蹤人物
+
 - **Mitchell Hashimoto** — HashiCorp 共同創辦人（Terraform、Vagrant、Vault、Consul）、Ghostty 創辦人
-- **ThePrimeagen** — 前 Netflix 資深效能工程師，系統與工程評論
-- **Matt Pocock** — 軟體基本功與 TDD / AI 工程實戰派
-- **Gabe Sampson** — 主張「AI 是專家倍增器，不是替代品」
+- **ThePrimeagen** — 前 Netflix 效能工程師，系統與工程評論
+- **Matt Pocock** — AI 時代的軟體基本功與 TDD 實戰
+- **Gabe Sampson** — 將 AI 視為工程師倍增器的務實觀點
 
 ### 文章與影片
-- [*AI bros forget that expert programmers can use AI too* — Gabe Sampson](https://github.com/ssyuand/interview-prep/blob/main/favorites/ai-bros-expert-programmers.zh-TW.md) · [逐字稿](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/ai-bros-expert-programmers.txt) · [YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI)
-- [*How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto](https://github.com/ssyuand/interview-prep/blob/main/favorites/mitchell-hashimoto-ai-era.zh-TW.md) · [逐字稿](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/mitchell-hashimoto-ai-era.txt) · [YouTube](https://www.youtube.com/watch?v=qHrXR1KYVjg)
-- [*Software Fundamentals Matter More Than Ever* — Matt Pocock](https://github.com/ssyuand/interview-prep/blob/main/favorites/matt-pocock-fundamentals.zh-TW.md) · [逐字稿](https://github.com/ssyuand/interview-prep/blob/main/favorites/transcripts/matt-pocock-fundamentals.txt) · [YouTube](https://www.youtube.com/watch?v=v4F1gFy-hqg)
+
+- *AI bros forget that expert programmers can use AI too* — Gabe Sampson · [YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI)
+- *How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto · [YouTube](https://www.youtube.com/watch?v=qHrXR1KYVjg)
+- *Software Fundamentals Matter More Than Ever* — Matt Pocock · [YouTube](https://www.youtube.com/watch?v=v4F1gFy-hqg)
