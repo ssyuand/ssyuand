@@ -17,6 +17,16 @@
 - **[窮舉模型檢查器（Exhaustive Model Checker）](notes/patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
 - **[可觀測性（Observability）](notes/patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
 
+## 症狀對照表
+
+每次真實事故都收斂成一條可重用規則：**症狀 → 一條指令查證 → 處置／升級 → 硬檢查守關**。以下為去識別化範例（完整通用範本見 [`SYMPTOM-MAP.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/SYMPTOM-MAP.md)，回歸驗證見 [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py)）：
+
+| 症狀 | 一條指令查證 | 處置／升級 | 硬檢查守關 |
+|---|---|---|---|
+| 上游 SSH `:22` 靜默逾時（非 SSH 連接埠仍通） | 檢查隧道服務重啟計數與 `ControlMaster` socket 是否存在，並探測非 SSH 連接埠而非猛撞 `:22` | 先停止自動重連服務（避免重啟退避重置冷卻），零探測等待冷卻結束後單次啟動並複用既有 socket；先區分 `fail2ban`（`ESTABLISHED` 連線會被防火牆放行）與上游突發封鎖 | 放寬 `RestartSec` + `ConnectTimeout` 與連線複用 |
+| SSH 硬化後防鎖死與回滾驗證 | 透過既有 socket 檢查 `sshd -T`、`ufw` 規則與 `fail2ban-client status sshd`（避免多餘 `:22` 握手） | 僅允許金鑰登入、明確放行服務連接埠與 `fail2ban` 保護；驗證完成前保留定時 console 回滾腳本，確認可用後再解除 | 預備 console 回滾腳本 + 雙端驗收後才撤除計時器 |
+| 守護行程「假綠燈」（心跳正常但訊息堆積未讀） | 查詢 `/health` 中真實監聽進程存活與游標延遲，不單信 WebSocket 心跳 | 改由帶外（out-of-band）告警並切換狀態燈號；避免在 Agent 忙碌回合盲目注入終端指令 | 5s 監聽存活巡檢 + 回歸評測套件自動覆蓋（正反例） |
+
 ## 已採納的工程模式
 
 | 狀態 | 來源 | 採納重點 | 目標 | 備註 |

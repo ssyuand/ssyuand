@@ -17,6 +17,16 @@ Suckless systems & AI-infra engineer building zero-dependency Rust/Python contro
 - **[Exhaustive Model Checker](notes/patterns/model-checker.md)**: Uses BFS before shipping to catch rare edge-case deadlocks, unguarded illegal transitions, and violated invariants.
 - **[Observability](notes/patterns/observability.md)**: Ends "it broke yesterday and nobody knows why" guesswork, false-green TCP checks, and unactionable alert noise.
 
+## Symptom Map
+
+Every real incident gets distilled into one reusable loop: **symptom → one-line check → fix/escalate → hard guard**. Sanitized examples below (full generic template in [`SYMPTOM-MAP.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/SYMPTOM-MAP.md), automated regressions in [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py)):
+
+| Symptom | One-Line Check | Fix / Escalate | Hard Guard |
+|---|---|---|---|
+| Upstream SSH `:22` silent timeout (non-SSH ports still open) | Check tunnel service restart count and `ControlMaster` socket state; probe non-SSH ports instead of hammering `:22` | Stop auto-reconnect unit first (restart backoff resets cooldown), wait out cooldown with zero `:22` probes, start once and reuse the socket; distinguish upstream burst-block from `fail2ban` (`ESTABLISHED` flows pass firewall first) | Longer `RestartSec` + `ConnectTimeout` + socket reuse |
+| SSH hardening lockout safety & rollback check | Check `sshd -T`, `ufw` rules, and `fail2ban-client status sshd` over the existing socket (avoid extra `:22` handshakes) | Enforce key-only auth, explicit port allowlist, and `fail2ban` jail; keep a timed console rollback script armed until live verification passes | Console rollback script + disarm timer only after verify |
+| Daemon "false-green" (healthy heartbeat, unread backlog piling up) | Query real listener liveness and cursor lag in health output instead of trusting WebSocket heartbeats alone | Emit out-of-band alerts and flip status presence; never blind-inject terminal input mid-turn | 5s listener liveness loop + regression eval (pos/neg cases) |
+
 ## Patterns Adopted
 
 | Status | Source | Pattern Adopted | Target | Notes |
