@@ -23,16 +23,72 @@ TOGGLE_TARGETS = {"README.md", "README.en.md"}
 PRIVATE_REPO_SUBSTR = "github.com/ssyuand/interview-prep"
 
 
+def strip_inline_code(line: str) -> str:
+    """Replace inline backtick spans with spaces while preserving line text."""
+    out: list[str] = []
+    n = len(line)
+    i = 0
+    while i < n:
+        if line[i] != "`":
+            out.append(line[i])
+            i += 1
+            continue
+        j = i
+        while j < n and line[j] == "`":
+            j += 1
+        tick_len = j - i
+        needle = line[i:j]
+        search_from = j
+        close = -1
+        while True:
+            pos = line.find(needle, search_from)
+            if pos == -1:
+                break
+            after = pos + tick_len
+            if after < n and line[after] == "`":
+                while after < n and line[after] == "`":
+                    after += 1
+                search_from = after
+                continue
+            close = pos
+            break
+        if close != -1:
+            out.append(" " * (close + tick_len - i))
+            i = close + tick_len
+        else:
+            out.append(needle)
+            i = j
+    return "".join(out)
+
+
+def strip_markdown_code(text: str) -> list[str]:
+    """Strip fenced code blocks (tracking exact opening fence length) and inline code."""
+    result: list[str] = []
+    fence_len = 0
+    for line in text.splitlines():
+        lead = len(line) - len(line.lstrip(" "))
+        if fence_len > 0:
+            if lead <= 3:
+                after = line[lead:]
+                run = len(after) - len(after.lstrip("`"))
+                if run >= fence_len and after[run:].strip() == "":
+                    fence_len = 0
+            result.append("")
+            continue
+        if lead <= 3:
+            after = line[lead:]
+            run = len(after) - len(after.lstrip("`"))
+            if run >= 3 and "`" not in after[run:]:
+                fence_len = run
+                result.append("")
+                continue
+        result.append(strip_inline_code(line))
+    return result
+
+
 def extract_heading_levels(text: str) -> list[str]:
     levels: list[str] = []
-    in_fence = False
-    for line in text.splitlines():
-        s = line.lstrip()
-        if s.startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
+    for line in strip_markdown_code(text):
         m = HEADING_RE.match(line)
         if m:
             levels.append(m.group(1))
@@ -41,14 +97,7 @@ def extract_heading_levels(text: str) -> list[str]:
 
 def extract_links(text: str) -> list[str]:
     links: list[str] = []
-    in_fence = False
-    for line in text.splitlines():
-        s = line.lstrip()
-        if s.startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
+    for line in strip_markdown_code(text):
         for url in MD_LINK_RE.findall(line):
             clean = url.split("#", 1)[0] if not url.startswith("http") else url
             if clean in TOGGLE_TARGETS or not clean:
@@ -183,7 +232,20 @@ def run_selftest() -> int:
             print(f"SELFTEST_FAIL neg_rel: {errs}", file=sys.stderr)
             return 1
 
-    print("SELFTEST_OK positive=1 negative=4")
+    # Positive 2: inline backticked example link and 4-backtick nested fence ignored.
+    with tempfile.TemporaryDirectory(prefix="parity-pos-code-") as td:
+        p = pathlib.Path(td)
+        zh_code = ok_zh + (
+            "\n範例：`[leak](https://github.com/ssyuand/interview-prep/blob/main/x.md)`\n"
+            "````md\n```bash\necho hi\n```\n## Not A Heading\n````\n"
+        )
+        mk_base(p, zh_code, ok_en)
+        errs = check_parity(p)
+        if errs:
+            print(f"SELFTEST_FAIL pos_code: {errs}", file=sys.stderr)
+            return 1
+
+    print("SELFTEST_OK positive=2 negative=4")
     return 0
 
 
