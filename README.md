@@ -1,39 +1,39 @@
-**English** · [繁體中文](README.zh-TW.md)
+**繁體中文** · [English](README.en.md)
 
-Suckless systems & AI-infra engineer building zero-dependency Rust/Python control planes, crash-safe state machines, and observable multi-agent tooling.
+專注極簡（Suckless）系統與 AI 基礎設施工程師，建構零相依 Rust／Python 控制平面、防當機狀態機與可觀測多 Agent 工作流。
 
-## Projects
+## 專案作品
 
-- **[pure](https://github.com/ssyuand/pure)** — Zero-dependency multi-agent control plane and tmux-native runtime workbench (Python stdlib + Rust `std`) with crash-safe FSM snapshots, append-only event replay, and automated rule-drift checks across Antigravity, Claude Code, and Codex. Includes built-in **Debugging & Regression Gates**: [`SYMPTOM-MAP.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/SYMPTOM-MAP.md) template, [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py) (`<300 ms` historical pitfalls eval suite), [`check-test-ratchet.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-test-ratchet.py) (test-first commit ratchet), [`pure-reply-lint`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-reply-lint) (actionable `fix=` hints + SC leak check), and [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md) (`HARD-CHECKED` vs `POLICY-ONLY` matrix).
-- **webtop-relay** *(private)* — Cross-border cloud desktop relay over WebRTC UDP with hardware-encoded streaming (`1.14s` connect, `0` lost frames in real CN→TW testing), `systemd` persistence, and live bandwidth observability.
-- **LivePilot** *(private)* — Real-time streaming diagnostics desktop client (Rust / Tauri) with an evidence-grounded AI copilot backend.
-- **Lead Radar** *(private)* — Multi-stage lead discovery and human-reviewed triage pipeline with SQLite-backed scoring and Discord review.
+- **[pure](https://github.com/ssyuand/pure)** — 零相依多 Agent 控制平面與 tmux 原生工作台（Python stdlib + Rust `std`），具備防當機 FSM 快照、只增不改事件重播，以及橫跨 Antigravity、Claude Code 與 Codex 的規則飄移自動檢查。內建**除錯與回歸關卡**：[`SYMPTOM-MAP.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/SYMPTOM-MAP.md) 通用範本、[`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py)（`<300 ms` 歷史踩坑回歸評估套件）、[`check-test-ratchet.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-test-ratchet.py)（測試先行提交棘輪）、[`pure-reply-lint`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-reply-lint)（附 `fix=` 修正提示與簡體漏字守關），以及 [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md)（`HARD-CHECKED` 與 `POLICY-ONLY` 誠實矩陣）。
+- **webtop-relay** *（私有）* — 基於 WebRTC UDP 的跨境雲端桌面中繼，支援硬體編碼串流（實測 CN→TW `1.14s` 連線、`0` 丟幀）、`systemd` 常駐守護與即時頻寬觀測。
+- **LivePilot** *（私有）* — 即時串流診斷桌面端（Rust / Tauri）與以現場證據為依據的 AI 輔助後端。
+- **Lead Radar** *（私有）* — 多階段潛在客戶採集與人工覆核流程，結合 SQLite 評分追蹤與 Discord 審核。
 
-## Core Engineering Patterns
+## 核心工程模式
 
-- **[Finite State Machine (FSM v2)](notes/patterns/fsm.md)**: Prevents half-done/half-failed ghost states, daemon restart flapping, and late events overwriting terminal states.
-- **[Idempotency (`f(f(x)) = f(x)`)](notes/patterns/idempotency.md)**: Prevents duplicate charges, duplicate tickets, and alert storms caused by network retries.
-- **[Atomic Snapshots](notes/patterns/atomic-snapshot.md)**: Prevents 0-byte or truncated JSON configs/state files on power loss or `kill -9`, and prevents readers from seeing half-written files.
-- **[Exhaustive Model Checker](notes/patterns/model-checker.md)**: Uses BFS before shipping to catch rare edge-case deadlocks, unguarded illegal transitions, and violated invariants.
-- **[Observability](notes/patterns/observability.md)**: Ends "it broke yesterday and nobody knows why" guesswork, false-green TCP checks, and unactionable alert noise.
+- **[有限狀態機（FSM v2）](notes/patterns/fsm.md)**：防止做一半／失敗一半的幽靈狀態、守護行程重啟震盪，以及遲到事件覆寫終止狀態。
+- **[冪等性（`f(f(x)) = f(x)`）](notes/patterns/idempotency.md)**：防止網路重試導致的重複扣款、重複建單與告警風暴。
+- **[原子快照（Atomic Snapshots）](notes/patterns/atomic-snapshot.md)**：防止斷電或 `kill -9` 造成 JSON 設定／狀態檔變 0 位元組或截斷，並避免讀到寫到一半的檔案。
+- **[窮舉模型檢查器（Exhaustive Model Checker）](notes/patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
+- **[可觀測性（Observability）](notes/patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
 
-## Patterns Adopted
+## 已採納的工程模式
 
-| Status | Source | Pattern Adopted | Target | Notes |
+| 狀態 | 來源 | 採納重點 | 目標 | 備註 |
 |---|---|---|---|---|
-| Shipped | [mattpocock/skills](https://github.com/mattpocock/skills) | Frontier grilling, red-first diagnosis, dual-axis review, anti-staleness handoff | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | [Report](notes/steal-report-20261224.md) |
-| Shipped | [cobusgreyling/loop-engineering](https://github.com/cobusgreyling/loop-engineering) | 3-strike circuit breaker + adversarial verifier | `pure` ([7b021ac](https://github.com/ssyuand/pure/commit/7b021ac)) | Shipped |
+| 已上線 | [mattpocock/skills](https://github.com/mattpocock/skills) | 邊界追問、紅燈先查、雙軸審查、防過期交接 | `pure` ([d2d8866](https://github.com/ssyuand/pure/commit/d2d8866)) | [報告](notes/steal-report-20261224.md) |
+| 已上線 | [cobusgreyling/loop-engineering](https://github.com/cobusgreyling/loop-engineering) | 3-strike 斷路器 + 對抗式驗證者 | `pure` ([7b021ac](https://github.com/ssyuand/pure/commit/7b021ac)) | 已上線 |
 
-## Favorites
+## 常看與參考
 
-### People
+### 追蹤人物
 
-- **Mitchell Hashimoto** — Co-founder of HashiCorp (Terraform, Vagrant, Vault, Consul), creator of Ghostty
-- **ThePrimeagen** — Former Netflix performance engineer, systems & engineering commentary
-- **Matt Pocock** — Software engineering fundamentals & TDD in the AI era
-- **Gabe Sampson** — Pragmatic takes on AI as a force multiplier for engineers
+- **Mitchell Hashimoto** — HashiCorp 共同創辦人（Terraform、Vagrant、Vault、Consul）、Ghostty 創辦人
+- **ThePrimeagen** — 前 Netflix 效能工程師，系統與工程評論
+- **Matt Pocock** — AI 時代的軟體基本功與 TDD 實戰
+- **Gabe Sampson** — 將 AI 視為工程師倍增器的務實觀點
 
-### Articles & Videos
+### 文章與影片
 
 - *AI bros forget that expert programmers can use AI too* — Gabe Sampson · [YouTube](https://www.youtube.com/watch?v=LubhVJLbEbI)
 - *How To Be A Great Engineer In The AI Era* — Mitchell Hashimoto · [YouTube](https://www.youtube.com/watch?v=qHrXR1KYVjg)
