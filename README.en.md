@@ -13,5 +13,5 @@ Most of my work is zero-dependency Rust/Python control planes, crash-safe state 
 ## Principles
 
 - Reproduce first, edit second. A test you haven't seen fail proves nothing.
-- Atomic writes for state, idempotency for retries, and never trust a green heartbeat alone.
+- Atomic writes for state, idempotency for retries, determinism for generated artifacts and regression checks, and never trust a green heartbeat alone.
 - Encode pitfalls as hard checks, not prose reminders.

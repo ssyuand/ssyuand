@@ -13,6 +13,7 @@
 
 - **[有限狀態機（FSM v2）](patterns/fsm.md)**：防止做一半／失敗一半的幽靈狀態、守護行程重啟震盪，以及遲到事件覆寫終止狀態。
 - **[冪等性（`f(f(x)) = f(x)`）](patterns/idempotency.md)**：防止網路重試導致的重複扣款、重複建單與告警風暴。
+- **[確定性／可重現性（Determinism / Repeatability）](patterns/determinism.md)**：防止每次重產結果飄移、diff 充滿噪音，以及故障無法重放與追溯。
 - **[原子快照（Atomic Snapshots）](patterns/atomic-snapshot.md)**：防止斷電或 `kill -9` 造成 JSON 設定／狀態檔變 0 位元組或截斷，並避免讀到寫到一半的檔案。
 - **[窮舉模型檢查器（Exhaustive Model Checker）](patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
 - **[可觀測性（Observability）](patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
