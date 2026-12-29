@@ -17,6 +17,7 @@
 - **[原子快照（Atomic Snapshots）](patterns/atomic-snapshot.md)**：防止斷電或 `kill -9` 造成 JSON 設定／狀態檔變 0 位元組或截斷，並避免讀到寫到一半的檔案。
 - **[窮舉模型檢查器（Exhaustive Model Checker）](patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
 - **[可觀測性（Observability）](patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
+- **[工程失效模式與 LLM 退化（Failure Modes）](patterns/failure-modes.md)** *（活文件）*：整理五種典型工程失效與三層迭代式 LLM 退化機制，並持續追蹤對應到 `pure` 的硬守關與待補強缺口。
 
 ## 已採納的工程模式
 
