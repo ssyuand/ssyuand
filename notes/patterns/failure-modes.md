@@ -1,6 +1,6 @@
 # 工程失效模式與迭代式 LLM 退化（Failure Modes）
 
-> 把「靠人記、靠口頭提醒」換成結構性護欄；同時誠實記錄哪些問題已被硬守關攔住、哪些仍待補強。
+> 把「靠人記、靠口頭提醒」換成結構性護欄；同時誠實記錄哪些問題已被硬守關攔住、哪些仍待補強。一句話總結：**`no drift, fail closed`**。
 
 **文件性質：活文件（Living Document）** — 本頁持續追蹤工程失效與 AI 協作退化的對策，並隨著 [`pure`](https://github.com/ssyuand/pure) 把散文規範轉為經驗證的程式碼關卡而更新（守關狀態與 [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md) 同步對齊）。
 
@@ -11,17 +11,17 @@
 ### 1. 疏漏／失神（Slip / Lapse）
 - **經典來源**：James Reason（1990）*Human Error*；*Herald of Free Enterprise* 渡輪傾覆事故（1987）。船員忘記關閉船艏門，且艦橋缺少直接的狀態警示與物理連動。
 - **弱控制（安慰劑）**：在手冊加粗「記得檢查」、多貼一張提醒標語、依賴值班人員維持注意力。
-- **強結構控制**：把關鍵步驟改成強制前置檢查、型別約束或 fail-closed 關卡（未滿足條件就無法啟動或提交）。
+- **強結構控制**：把關鍵步驟改成強制前置檢查、型別約束或 **`enforce structurally / fail-closed`** 關卡（未滿足條件就無法啟動或提交）。
 
 ### 2. 規範飄移（Rule / Policy Drift，實務飄移 Practical Drift）
 - **經典來源**：Scott Snook（2000）*Friendly Fire*、Jens Rasmussen（1997）風險遷移模型、Sidney Dekker（2011）*Drift into Failure*。書面規則與現場做法在效率壓力下逐步脫節，久了各自演變成平行版本。
 - **弱控制（安慰劑）**：在多份文件重複抄寫同一條規則，靠人工偶爾巡檢同步。
-- **強結構控制**：單一事實來源（SSOT）搭配[確定性生成與飄移檢查](determinism.md)（`--check` 逐位元比對，有差異即紅燈）。
+- **強結構控制**：單一事實來源（SSOT）搭配[確定性生成與飄移檢查](determinism.md)（`--check` 逐位元比對，追求 **`zero drift`**，有差異即紅燈）。
 
 ### 3. 偏差常態化（Normalization of Deviance）
 - **經典來源**：Diane Vaughan（1996）*The Challenger Launch Decision*。O 型環異常每次都「剛好沒出事」，團隊逐步將異常重新歸類為可接受的正常區間。
 - **弱控制（安慰劑）**：永久性的 `--exclude` / `ignore` 清單、把長期紅燈的告警直接靜音。
-- **強結構控制**：強制附到期日與作用域的豁免（waiver），過期或格式錯誤自動 fail-open 恢復告警；只允許預設層級（例如 `warn`）暫時靜音，不悄悄壓掉嚴重異常。
+- **強結構控制**：強制附到期日與作用域的豁免（waiver），過期或格式錯誤自動 fail-open 恢復告警（**`no silent failures`**）；只允許預設層級（例如 `warn`）暫時靜音，不悄悄壓掉嚴重異常。
 
 ### 4. 範圍膨脹／在製品堆積（Scope Creep / WIP Bloat）
 - **經典來源**：Little's Law（John Little，1961，`L = λW`）；丹佛國際機場（DIA）自動化行李系統延誤與 Standish Group（1994）*CHAOS Report*。同時打開太多半成品會讓交付週期拉長、整合衝突與認知負擔倍增。
@@ -61,7 +61,16 @@
 
 - **一手證據落地**：把結論背後的原始依據留在 `git` diff、檔案、結構化日誌與自動化測試，不要只存在對話紀錄裡。
 - **乾淨脈絡重讀原始來源**：新階段任務或獨立審查改開乾淨 context，直接讀取原始檔案與命令輸出，避免疊加滾動摘要。
-- **把推理交給模型，把不變量交給確定性程式**：用 [FSM](fsm.md)、[確定性生成器](determinism.md) 與[可觀測日誌](observability.md) 固定邊界，減少模型在長對話裡重新發明輪子。
+- **把推理交給模型，把不變量交給確定性程式（`hold the invariants`）**：用 [FSM](fsm.md)、[確定性生成器](determinism.md) 與[可觀測日誌](observability.md) 固定邊界，減少模型在長對話裡重新發明輪子。
+
+### 核心 SRE 術語對照（白話意圖 → 標準用語）
+
+- 不讓規範、文件與實際執行逐步脫節 → **`zero drift`**（零飄移）
+- 守住系統不變量，不靠臨場記憶維持正確性 → **`hold the invariants`**（守住不變量）
+- 用程式碼結構強制執行，未滿足條件即阻斷 → **`enforce structurally / fail-closed`**（結構性強制／fail-closed）
+- 異常必須顯性浮出，不容許靜默吞錯或假綠燈 → **`no silent failures`**（不容許靜默吞錯）
+
+總結原則：**`no drift, fail closed`**。
 
 ## 三、對應 pure 機制與演進狀態
 
@@ -74,9 +83,9 @@
 - **偏差常態化 — `已硬擋`（告警豁免限期）＋ `部分`（長期追蹤）**
   - `pure-alert-poller` 讀取限期豁免設定（參考範本 [`alert-waivers.example.json`](https://github.com/ssyuand/pure/blob/main/examples/pure/alert-waivers.example.json)）：預設僅豁免 `warn`、必填到期日且不超過 `365` 天、過期或格式錯誤自動 fail-open 恢復告警。
   - 待補方向：增加長期反覆續期豁免的定期報表與人工覆核提醒。
-- **範圍膨脹／WIP 堆積 — `部分`（偏紀律面）**
-  - 派工層維持 `WIP=1` 與單一 repo 單一寫入者；[`check-worktree-isolation.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-worktree-isolation.py) 擋住測試誤參照線上狀態檔與埠號。
-  - 誠實限制：如 [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md) 所載，目前尚無跨行程 repo 寫入鎖或 OS 命名空間沙箱，平行修改隔離仍屬 `POLICY-ONLY`。
+- **範圍膨脹／WIP 堆積 — `已硬擋（帳本層）`＋ `部分`（OS 層）**
+  - [`pure-tasks.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/pure-tasks.py)（[`48c4d54`](https://github.com/ssyuand/pure/commit/48c4d54)）已加入單一 repo `WIP=1` 硬鎖（正規化小寫比對）、`backlog` 狀態、`check` 階段的 `WIP_VIOLATION` 偵測，以及帳本檔案的 `O_NOFOLLOW`／`fchmod 0600` 保護；[`check-worktree-isolation.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-worktree-isolation.py) 擋住測試誤參照線上狀態檔與埠號。
+  - 誠實限制：這是 **CLI／帳本層**的硬關卡，不是 OS 沙箱，無法攔截繞過 CLI 的直接編輯；如 [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md) 所載，目前尚無跨行程 repo 寫入鎖或 OS 命名空間沙箱，平行修改隔離在系統層仍屬 `POLICY-ONLY`。
 - **規格投機／捷徑行為 — `已硬擋`（測試棘輪）＋ `待補強`（語意作弊）**
   - [`check-test-ratchet.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-test-ratchet.py) 透過阻斷式 `pre-push` 強制測試先行、阻擋弱化既定測試與字面永真斷言（`assert!(true)`／`assert True`），並搭配寫入者與審查者分離（雙軸審查）。
   - 待補方向：針對更隱蔽的目標投機或跨檔案規避，仍依賴獨立對抗式審查。
