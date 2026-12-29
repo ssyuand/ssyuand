@@ -77,11 +77,11 @@
 狀態標記採誠實分級：**`已硬擋`**（有程式碼守關與正反例測試）、**`部分`**（僅覆蓋機械可判子集，仍有缺口）、**`待補強`**（目前主要依賴紀律或尚無自動檢測）。
 
 - **疏漏／失神 — `已硬擋`（機械可判子集）**
-  - [`pre-tool-guard.py`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/scripts/pre-tool-guard.py)（跨 `agy`／Claude Code／Codex 的 `PreToolUse` 攔截敏感寫入與受保護路徑）、[`pure-tasks.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/pure-tasks.py)（缺少 `--evidence` 拒絕關閉任務）、[`pure-reply-lint`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-reply-lint) 內嵌於發送路徑 fail-closed。
+  - [`pre-tool-guard.py`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/scripts/pre-tool-guard.py)（跨 `agy`／Claude Code／Codex 的 `PreToolUse` 攔截敏感寫入與受保護路徑）、[`pure-tasks.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/pure-tasks.py)（缺少 `--evidence` 拒絕關閉任務）、[`pure-reply-lint`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-reply-lint) 內嵌於發送路徑 fail-closed；[`atomic-install.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/atomic-install.py)（[`6019e2d`](https://github.com/ssyuand/pure/commit/6019e2d)）補齊同目錄原子替換、`fsync` 與健康檢查失敗自動回滾。
 - **規範飄移 — `已硬擋`（單一來源生成與比對）**
-  - [`chat-fsm.v2.json`](https://github.com/ssyuand/pure/blob/main/coo/specs/chat-fsm.v2.json) 搭配 [`gen-fsm.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/gen-fsm.py) 產生 Rust／Python 雙端程式碼並驗證逐位元一致性；[`build-llms-txt.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/build-llms-txt.py) `--check` 與 [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py) 防止文件與檢查數量脫節。
+  - [`chat-fsm.v2.json`](https://github.com/ssyuand/pure/blob/main/coo/specs/chat-fsm.v2.json) 搭配 [`gen-fsm.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/gen-fsm.py) 產生 Rust／Python 雙端程式碼並驗證逐位元一致性；[`check-ci-pins.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-ci-pins.py)（[`17c9fd0`](https://github.com/ssyuand/pure/commit/17c9fd0)）強制 CI Actions 40-char immutable SHA、固定 runner／工具鏈版本與 `cargo --locked`；[`build-llms-txt.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/build-llms-txt.py) `--check` 與 [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py) 防止文件與檢查數量脫節。
 - **偏差常態化 — `已硬擋`（告警豁免限期）＋ `部分`（長期追蹤）**
-  - `pure-alert-poller` 讀取限期豁免設定（參考範本 [`alert-waivers.example.json`](https://github.com/ssyuand/pure/blob/main/examples/pure/alert-waivers.example.json)）：預設僅豁免 `warn`、必填到期日且不超過 `365` 天、過期或格式錯誤自動 fail-open 恢復告警。
+  - `pure-alert-poller` 讀取限期豁免設定（參考範本 [`alert-waivers.example.json`](https://github.com/ssyuand/pure/blob/main/examples/pure/alert-waivers.example.json)）：預設僅豁免 `warn`、必填到期日且不超過 `365` 天、過期或格式錯誤自動 fail-open 恢復告警；[`pure-common/src/events.rs`](https://github.com/ssyuand/pure/blob/main/coo/rust/pure-common/src/events.rs)（[`1e5d0c4`](https://github.com/ssyuand/pure/commit/1e5d0c4)）統一事件信封、symlink 加鎖寫入，並阻斷寫入失敗卻誤報 `emitted: true` 污染去重／冷卻狀態。
   - 待補方向：增加長期反覆續期豁免的定期報表與人工覆核提醒。
 - **範圍膨脹／WIP 堆積 — `已硬擋（帳本層）`＋ `部分`（OS 層）**
   - [`pure-tasks.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/pure-tasks.py)（[`48c4d54`](https://github.com/ssyuand/pure/commit/48c4d54)）已加入單一 repo `WIP=1` 硬鎖（正規化小寫比對）、`backlog` 狀態、`check` 階段的 `WIP_VIOLATION` 偵測，以及帳本檔案的 `O_NOFOLLOW`／`fchmod 0600` 保護；[`check-worktree-isolation.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-worktree-isolation.py) 擋住測試誤參照線上狀態檔與埠號。
@@ -89,8 +89,9 @@
 - **規格投機／捷徑行為 — `已硬擋`（測試棘輪）＋ `待補強`（語意作弊）**
   - [`check-test-ratchet.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/check-test-ratchet.py) 透過阻斷式 `pre-push` 強制測試先行、阻擋弱化既定測試與字面永真斷言（`assert!(true)`／`assert True`），並搭配寫入者與審查者分離（雙軸審查）。
   - 待補方向：針對更隱蔽的目標投機或跨檔案規避，仍依賴獨立對抗式審查。
-- **多輪退化與脈絡腐化 — `部分`／`待補強`**
-  - 目前以乾淨脈絡派工執行子任務與審查，避免單一對話無限膨脹；尚未有自動量化長對話衰退並強制開新 session 的閾值守關。
+- **多輪退化與脈絡腐化 — `部分`（快照與上限 telemetry）＋ `待補強`（自動切分）**
+  - [`pure-compact`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-compact)（[`fd378c9`](https://github.com/ssyuand/pure/commit/fd378c9)）產出 `<= 4096 B` 的交接快照（含即時 `Active Files` 與限長脫敏 `Dead Ends`）並回報 DB 大小／步數閘門（`50 MiB`／`1000` 步）；[`pure-discord`](https://github.com/ssyuand/pure/tree/main/coo/rust/pure-discord) 原生攔截 `task`／`status`（[`6b6a190`](https://github.com/ssyuand/pure/commit/6b6a190)）與 bounded worker pool（[`df4991d`](https://github.com/ssyuand/pure/commit/df4991d)）減少無謂 LLM 輪次，並已精簡 `AGENTS.md`（[`34e7192`](https://github.com/ssyuand/pure/commit/34e7192)）。
+  - 誠實限制：目前 `rotation_needed` 屬 telemetry 與手動／交接觸發，尚未完全自動化無人值守的跨 session 強制切分。
 - **語意／脈絡飄移（傳話效應） — `部分`／`待補強`**
   - 一手證據以 `git`、append-only 事件日誌與 [`ops-eval.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/ops-eval.py) 固定樣本保存，技能文件以 `source_hash` 鎖定飄移；跨 session 交接摘要的「原始來源引用一致性」尚未自動化檢查。
 - **模型崩潰／自噬失調（MAD） — `待補強`（設計邊界）**
