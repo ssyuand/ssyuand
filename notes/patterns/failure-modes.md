@@ -61,7 +61,7 @@
 
 - **一手證據落地**：把結論背後的原始依據留在 `git` diff、檔案、結構化日誌與自動化測試，不要只存在對話紀錄裡。
 - **乾淨脈絡重讀原始來源**：新階段任務或獨立審查改開乾淨 context，直接讀取原始檔案與命令輸出，避免疊加滾動摘要。
-- **把推理交給模型，把不變量交給確定性程式（`hold the invariants`）**：用 [FSM](fsm.md)、[確定性生成器](determinism.md) 與[可觀測日誌](observability.md) 固定邊界，減少模型在長對話裡重新發明輪子。
+- **把推理交給模型，把不變量交給確定性程式（`hold the invariants`）**：用 [FSM](fsm.md)、[確定性生成器](determinism.md) 與[可觀測日誌](observability.md) 固定邊界，並搭配[記憶落地與證據分欄](agent-memory-and-conviction.md)減少模型在長對話裡重新發明輪子或憑印象補腦。
 
 ### 核心 SRE 術語對照（白話意圖 → 標準用語）
 
