@@ -18,7 +18,7 @@
 - **[窮舉模型檢查器（Exhaustive Model Checker）](patterns/model-checker.md)**：上線前以 BFS 窮舉狀態圖，提早攔截罕見死鎖、未保護的非法轉移與不變量違反。
 - **[可觀測性（Observability）](patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
 - **[工程失效模式與 LLM 退化（Failure Modes）](patterns/failure-modes.md)** *（活文件）*：整理五種典型工程失效與三層迭代式 LLM 退化機制，並持續追蹤對應到 `pure` 的硬守關與待補強缺口。
-- **[別靠 Agent 自動記憶與賭命式提問（Agent Memory & Conviction）](patterns/agent-memory-and-conviction.md)**：融合 Takuya Matsuyama 與 Lauren Tan 的實戰觀點與既有「不靠記憶、寫成硬守關」信條，整理規則／腳本／決策三層分放、不一致強制回報與證據分欄紀律。
+- **[別靠 Agent 自動記憶與賭命式提問（Agent Memory & Conviction）](patterns/agent-memory-and-conviction.md)**：融合 Takuya Matsuyama、Lauren Tan 與 Linus Torvalds 的實戰觀點與既有「不靠記憶、寫成硬守關」信條，整理規則／腳本／決策三層分放、不一致強制回報、規模化把關與證據分欄紀律。
 
 ## 已採納的工程模式
 
@@ -43,3 +43,4 @@
 - *Software Fundamentals Matter More Than Ever* — Matt Pocock · [YouTube](https://www.youtube.com/watch?v=v4F1gFy-hqg)
 - *Why I don't rely on agent memory* — Takuya Matsuyama（`craftzdog`） · [YouTube](https://youtu.be/aDPGBERwoHc) · [Blog](https://www.devas.life/why-i-dont-rely-on-agent-memory/)
 - High-conviction recommendation prompt — Lauren Tan（`@poteto`） · [X](https://x.com/poteto/status/2138460115108057535)
+- *Keynote: Linus Torvalds in Conversation with Dirk Hohndel*（Open Source Summit India 2026） — The Linux Foundation · [YouTube（`11:20`）](https://www.youtube.com/watch?v=YKkEe-PxW10&t=680s)

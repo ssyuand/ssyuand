@@ -4,7 +4,7 @@
 
 適用情境：長期與 AI 協作維護系統、跨視窗／跨模型交接、排程與腳本維運，以及任何容易在「它好像記得」和「它講得很篤定」裡悄悄走偏的工作流。
 
-這篇不是外部觀點的摘錄，而是把我原本在 [`README`](../../README.md) 與 [失效模式筆記](failure-modes.md) 裡的既有做法——**「不靠人記，壞過一次就寫成自動化測試或硬守關」「先重現，再改程式碼」「`no drift, fail closed`」**——對照 Takuya Matsuyama 與 Lauren Tan 的實戰觀點後，整理出的下一版進化。
+這篇不是外部觀點的摘錄，而是把我原本在 [`README`](../../README.md) 與 [失效模式筆記](failure-modes.md) 裡的既有做法——**「不靠人記，壞過一次就寫成自動化測試或硬守關」「先重現，再改程式碼」「`no drift, fail closed`」**——對照 Takuya Matsuyama、Lauren Tan 與 Linus Torvalds 的實戰觀點後，整理出的下一版進化。
 
 ## 實際能解決什麼問題
 
@@ -60,16 +60,33 @@ Lauren Tan（`@poteto`）在 [2026-12-31 的貼文](https://x.com/poteto/status/
 
 換句話說，那句提問唯一適合出場的時機，是**拍板不可逆或高衝擊動作（刪檔、改架構、正式部署）之前**，用來當最後一次壓力檢查——而且必須回答「哪條證據撐住它」，不能只回答「我很有把握」。
 
-## 三、合成一條進化後的工作流
+## 三、規模大了不能靠硬記每一行：Linus Torvalds 怎麼把關全局
+
+2026 年 Open Source Summit India 的對談（[*Keynote: Linus Torvalds in Conversation with Dirk Hohndel*](https://www.youtube.com/watch?v=YKkEe-PxW10&t=680s)，2026-07-01）裡，Linus 有一段在社群被瘋傳的片段：
+
+> *"I hardly read code at all anymore. I'm not a programmer, I'm a development lead... when you have 35 million lines of code, nobody can understand that code."*（`11:20`–`12:22`）
+
+社群貼文常常只剪到「我不看程式碼、只靠信任」，但真正貼近工程現實的是**緊接在後面、常被剪掉的這段**（`12:22`–`12:37`）：
+
+> *"When I do a pull request, I want to understand the bigger picture. It's one of the reasons I ask pull requests to have very good explanations, because I will read the explanations. I want to understand what's going on."*
+
+把這段跟我的工作流放在一起，結論其實更尖銳：
+
+- **注意力本身有物理上限**：規模一旦越過單人腦袋能裝下的範圍（Linux 是 3500 萬行，AI 時代則是高速產出的大量改動），硬靠肉眼逐行盯死或憑印象記憶，遲早會變成整個系統的瓶頸。
+- **關鍵差異在於「信任基礎不同」**：Linus 能放心合併那 200 個 pull request，是因為背後是合作數年甚至數十年的核心維護者；**面對 AI Agent，我們沒有這種幾十年的信任資產。** AI 沒有聲譽成本，也不會在下次記得自己上次猜錯的原因。
+- **所以把關層不能省，只是換成結構化形式**：沒有人的信任網路，就必須用**確定性硬守關＋自動化測試＋獨立雙軸審查**守住底層細節，同時要求每次變更都留下像 Linus 要求 PR 那樣清楚的「改了什麼、為什麼這樣選、實測證據是什麼」——這正是 [`docs/DECISIONS.md`](https://github.com/ssyuand/pure/blob/main/docs/DECISIONS.md) 與[雙軸審查 `review.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/skills/review.md) 要解決的事。
+
+## 四、合成一條進化後的工作流
 
 外部案例的價值，不在於照抄別人的口號，而在於**驗證原本的工程判斷哪裡站得住腳，並補上原本還沒明寫的那一刀**：
 
-| 我原本的信條（[`README`](../../README.md)） | 這兩篇給了什麼佐證 | 進化後新增的具體紀律 |
+| 我原本的信條（[`README`](../../README.md)） | 這三篇給了什麼佐證 | 進化後新增的具體紀律 |
 |---|---|---|
 | 壞過一次的問題寫成硬檢查，不再靠人記 | Takuya 的 Playwright 案例證明連 AI 自動記憶也會補腦錯誤前提 | **規則放 Git、操作放腳本、理由放 `DECISIONS.md`**；且**文件與程式不一致時禁止默默修單邊，逐項列出交給人決定** |
 | 先重現再改程式；沒看過紅燈的測試不算測試 | Lauren Tan 的提問戳破 AI 預設留退路的習慣，也暴露「沒證據只會越猜越篤定」 | 拍板重大變更前強制**實證 vs 推論／`〔未知〕` 分欄**，搭配**反證條件、五階證據梯與獨立雙軸審查** |
+| 守住全局邊界，不靠肉眼逐行硬記 | Linus Torvalds 在 3500 萬行規模下靠信任網路與清楚的 PR 說明掌握全局（`12:22–12:37`） | 面對沒有長期信任資產的 AI，**用硬守關與測試取代盲信**，並強制每次變更附清楚的決策脈絡與實測說明 |
 
-把這兩條接回日常迴路後，整個流程長這樣：
+把這三條接回日常迴路後，整個流程長這樣：
 
 ```text
 新視窗 / 新任務
@@ -99,5 +116,6 @@ Lauren Tan（`@poteto`）在 [2026-12-31 的貼文](https://x.com/poteto/status/
 
 - **Takuya Matsuyama（`craftzdog`）** — *Why I don't rely on agent memory*（2026-12-29）：[YouTube](https://youtu.be/aDPGBERwoHc) · [Blog](https://www.devas.life/why-i-dont-rely-on-agent-memory/)（影片字幕中段 `4:40–6:56` 回讀截斷，文內細節皆已核對至部落格原文與已讀章節）。
 - **Lauren Tan（`@poteto`）** — 高把握度自我施壓提問（2026-12-31）：[X 貼文](https://x.com/poteto/status/2138460115108057535)。
+- **Linus Torvalds × Dirk Hohndel** — *Open Source Summit India* Keynote（The Linux Foundation，2026-07-01，`11:20–12:37`）：[YouTube](https://www.youtube.com/watch?v=YKkEe-PxW10&t=680s) · [ZDNet 報導](https://www.zdnet.com/article/open-source-summit-linus-torvalds/)。
 - **站內對照**：[工程失效模式與 LLM 退化（Failure Modes）](failure-modes.md) · [確定性與可重現性](determinism.md) · [最小可觀測性](observability.md)。
 - **`pure` 實作對應**：[`AGENTS.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/rules/AGENTS.md) · [`docs/DECISIONS.md`](https://github.com/ssyuand/pure/blob/main/docs/DECISIONS.md) · [`skills/review.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/skills/review.md) · [`ENFORCEMENT.md`](https://github.com/ssyuand/pure/blob/main/coo/gemini/plugins/syuan-core/docs/ENFORCEMENT.md)。
