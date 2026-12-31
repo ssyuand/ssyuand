@@ -2,7 +2,9 @@
 
 > 不必先架整套肥重監控平台，用「單行結構化 JSONL 事件＋只發可行動告警」就能讓系統出事時不用猜。
 
-適用情境：CLI 工具、背景排程、單機服務、小型叢集，需要快速定位「什麼時候壞、哪裡壞、為什麼壞、下一步做什麼」。
+> **我的原則（替機器鋪軌）：** 以前 log 是寫給值班工程師用眼睛掃的；現在第一線讀 log、判斷要不要升級告警的，常常是**監控腳本與 AI Agent**。單行合法 JSONL、固定欄位與明確的 `fix=`／下一步動作，讓「人」和「機器」都不用靠猜。
+
+適用情境：CLI 工具、背景排程、單機服務、小型叢集、AI Agent 自動巡檢，需要快速定位「什麼時候壞、哪裡壞、為什麼壞、下一步做什麼」。
 
 ## 實際能解決什麼問題
 
@@ -81,10 +83,30 @@ jq -c 'select(.ok == false)' events.jsonl | tail -n 20
 jq -c 'select(.trace_id == "req-9f3a")' events.jsonl
 ```
 
+## 經典原則怎麼對接單機與 AI 巡檢
+
+- **Four Golden Signals（延遲、流量、錯誤、飽和度）**：Google SRE Book 第 6 章 [*Monitoring Distributed Systems*](https://sre.google/sre-book/monitoring-distributed-systems/) 主張監控優先聚焦這四個訊號，而不是堆滿沒人看的低價值圖表。
+- **依症狀與 SLO 告警，拒絕告警疲勞**：Google SRE Workbook 第 5 章 [*Alerting on SLOs*](https://sre.google/workbook/alerting-on-slos/) 區分「會真的傷到使用者的燃燒率異常」與「背景噪音」——搭配[冪等去重](idempotency.md)與冷卻視窗，讓告警真的代表需要動作。
+- **USE Method（使用率、飽和度、錯誤）**：Brendan Gregg 的 [*The USE Method*](https://www.brendangregg.com/usemethod.html) 提供查核 CPU、記憶體、磁碟與網路資源瓶頸的固定清單，不用臨場瞎猜該查哪個指令。
+
+## 在 `pure` 裡的實際落地
+
+- [`coo/rust/pure-discord/src/daemon.rs`](https://github.com/ssyuand/pure/blob/main/coo/rust/pure-discord/src/daemon.rs)：健康狀態明確追蹤 `listener_alive` 與 `listener_missing_s`，拒絕只看 WebSocket 心跳綠燈就誤判系統活著。
+- [`coo/scripts/audit-routines.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/audit-routines.py)：純標準庫唯讀盤點使用者 `systemd` 排程、重疊／飄移、限期豁免摘要與狀態檔健康；刻意跳過 `Environment=`／`EnvironmentFile=`，避免診斷過程洩漏密鑰。
+- [`coo/scripts/render-ops-page.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/render-ops-page.py)：複用 `audit-routines.py` 與任務帳本重播，輸出零 `<script>`、零外部 URL、嚴格 CSP 且自動脫敏的靜態 HTML 總覽頁（原子寫入 `0600`），讓「人」看一眼就掌握待拍板項目與真實異常。
+
 ## 檢查清單
 
 - [ ] 關鍵動作與錯誤都輸出單行合法 JSONL（不含多行堆疊破壞解析）。
 - [ ] 同一次操作共用一個 `trace_id`，跨函式／跨進程都能串起來。
 - [ ] 有記錄 `ok` 與 `latency_ms`，能直接算出成功率與延遲。
 - [ ] 告警必須滿足「症狀＋已自動修復＋下一步」，且搭配 [冪等性](idempotency.md) 與冷卻機制避免重複轟炸。
-- [ ] 已確認日誌欄位不洩漏憑證、金鑰或敏感個資，且有 rotation／容量上限。
+- [ ] 健康檢查同時涵蓋「真實業務消費／監聽存活」，不單靠表面心跳或裸 TCP 埠檢查。
+- [ ] 已確認日誌與診斷頁不洩漏憑證、金鑰或敏感個資，且有 rotation／容量上限。
+
+## 參考來源
+
+- Google SRE Book（Ch. 6）— [*Monitoring Distributed Systems*](https://sre.google/sre-book/monitoring-distributed-systems/)
+- Google SRE Workbook（Ch. 5）— [*Alerting on SLOs*](https://sre.google/workbook/alerting-on-slos/)
+- Brendan Gregg — [*The USE Method*](https://www.brendangregg.com/usemethod.html)
+- **`pure` 實作對應**：[`pure-discord/src/daemon.rs`](https://github.com/ssyuand/pure/blob/main/coo/rust/pure-discord/src/daemon.rs) · [`audit-routines.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/audit-routines.py) · [`render-ops-page.py`](https://github.com/ssyuand/pure/blob/main/coo/scripts/render-ops-page.py)
