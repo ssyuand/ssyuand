@@ -19,6 +19,7 @@
 - **[可觀測性（Observability）](patterns/observability.md)**：終結「昨天壞了沒人知道原因」的猜測、假綠燈 TCP 檢查，以及無法行動的告警噪音。
 - **[工程失效模式與 LLM 退化（Failure Modes）](patterns/failure-modes.md)** *（活文件）*：整理五種典型工程失效與三層迭代式 LLM 退化機制，並持續追蹤對應到 `pure` 的硬守關與待補強缺口。
 - **[別靠 Agent 自動記憶與賭命式提問（Agent Memory & Conviction）](patterns/agent-memory-and-conviction.md)**：融合 Takuya Matsuyama、Lauren Tan 與 Linus Torvalds 的實戰觀點與既有「不靠記憶、寫成硬守關」信條，整理規則／腳本／決策三層分放、不一致強制回報、規模化把關與證據分欄紀律。
+- **[按真實邊界分波交付（Wave Delivery）](patterns/wave-delivery.md)**：整理跨層大型改動在實戰踩坑後學到的拆波原則——避免一次送審七八十個檔稀釋審查火力、保留各層獨立回退邊界、不對單一內聚功能無腦亂切，並落成 `pure` 的智慧風險守關、任務依賴鎖與 ADR 強制閉環。
 
 ## 已採納的工程模式
 
